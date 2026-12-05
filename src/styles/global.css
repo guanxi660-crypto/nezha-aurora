@@ -991,3 +991,238 @@ select {
     transform: none;
   }
 }
+
+/* ---------- 列表视图 ---------- */
+
+.server-list {
+  margin-top: 14px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+/* 表头与数据行共用同一套列宽，纵向才对齐 */
+.server-list__head,
+.server-row {
+  display: grid;
+  grid-template-columns:
+    minmax(190px, 1.7fr) minmax(140px, 1.2fr)
+    minmax(84px, 0.85fr) minmax(84px, 0.85fr) minmax(84px, 0.85fr)
+    minmax(84px, 0.9fr) minmax(84px, 0.9fr)
+    minmax(116px, 1fr) minmax(66px, 0.6fr);
+  align-items: center;
+  gap: 14px;
+  padding: 0 15px;
+}
+
+.server-list__head {
+  height: 34px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  border-bottom: 1px solid var(--border);
+}
+
+.server-row {
+  min-height: 56px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.server-row:last-child {
+  border-bottom: none;
+}
+
+.server-row:hover {
+  background-color: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.server-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* 离线行整体压暗降饱和，与卡片视图的「灭灯」语义一致 */
+.server-row--offline {
+  opacity: 0.5;
+  filter: saturate(0.3);
+}
+
+.server-row__main {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.server-row__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.server-row__flag {
+  font-size: 13px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.server-row__os {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.server-row__os-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.server-row__arch {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+/* 数值 + 细进度条：竖排压住行高，横排会撑宽列 */
+.server-row__metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.server-row__value {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.server-row__bar {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-faint) 20%, transparent);
+  overflow: hidden;
+}
+
+.server-row__bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.server-row__net {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.server-row__net svg {
+  flex-shrink: 0;
+}
+
+.server-row__net--up {
+  color: var(--accent);
+}
+
+.server-row__net--down {
+  color: var(--ok);
+}
+
+.server-row__net--idle {
+  color: var(--text-faint);
+}
+
+.server-row__flow {
+  font-size: 11.5px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.server-row__uptime {
+  font-size: 11.5px;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+/* 中屏逐级丢列：先丢系统，再丢流量，保证数值列不被压扁 */
+@media (max-width: 1180px) {
+  .server-list__head > .col-os,
+  .server-row > .col-os {
+    display: none;
+  }
+
+  .server-list__head,
+  .server-row {
+    grid-template-columns:
+      minmax(180px, 1.7fr) minmax(84px, 0.85fr) minmax(84px, 0.85fr)
+      minmax(84px, 0.85fr) minmax(84px, 0.9fr) minmax(84px, 0.9fr)
+      minmax(112px, 1fr) minmax(62px, 0.6fr);
+  }
+}
+
+@media (max-width: 960px) {
+  .server-list__head > .col-flow,
+  .server-row > .col-flow {
+    display: none;
+  }
+
+  .server-list__head,
+  .server-row {
+    grid-template-columns:
+      minmax(170px, 1.6fr) minmax(78px, 0.8fr) minmax(78px, 0.8fr)
+      minmax(78px, 0.8fr) minmax(78px, 0.85fr) minmax(78px, 0.85fr)
+      minmax(60px, 0.55fr);
+  }
+}
+
+/* 手机：摊平成多行，指标按可用宽度自动折行 */
+@media (max-width: 780px) {
+  .server-list__head {
+    display: none;
+  }
+
+  .server-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px 16px;
+    padding: 11px 13px;
+  }
+
+  .server-row__main {
+    flex: 1 1 100%;
+  }
+
+  .server-row__os {
+    flex: 1 1 100%;
+    order: 9;
+  }
+
+  .server-row__metric {
+    flex: 1 1 84px;
+  }
+
+  .server-row__flow {
+    flex: 1 1 auto;
+    order: 8;
+  }
+}

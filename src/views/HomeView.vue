@@ -3,10 +3,11 @@ import { computed, ref, watch } from "vue";
 import FilterBar from "@/components/FilterBar.vue";
 import OverviewStats from "@/components/OverviewStats.vue";
 import ServerCard from "@/components/ServerCard.vue";
+import ServerRow from "@/components/ServerRow.vue";
 import WorldMap from "@/components/WorldMap.vue";
 import { state, visibleServers } from "@/store/nezha";
 
-type ViewMode = "grid" | "map";
+type ViewMode = "grid" | "list" | "map";
 
 const VIEW_KEY = "aurora-view";
 
@@ -14,7 +15,7 @@ function detectView(): ViewMode {
   if (state.runtime.forceShowMap) return "map";
   try {
     const stored = localStorage.getItem(VIEW_KEY);
-    if (stored === "map" || stored === "grid") return stored;
+    if (stored === "map" || stored === "grid" || stored === "list") return stored;
   } catch {
     /* ignore */
   }
@@ -78,6 +79,13 @@ const loading = computed(() => !state.receivedOnce && !state.siteError);
           </button>
           <button
             type="button"
+            :class="{ 'is-active': view === 'list' }"
+            @click="setView('list')"
+          >
+            列表视图
+          </button>
+          <button
+            type="button"
             :class="{ 'is-active': view === 'map' }"
             @click="setView('map')"
           >
@@ -88,6 +96,27 @@ const loading = computed(() => !state.receivedOnce && !state.siteError);
 
       <section v-if="view === 'map'" class="extra-body">
         <WorldMap :items="visibleServers" />
+      </section>
+
+      <!-- 列表视图：表头 + 行共用同一套列宽，中屏逐级丢列，手机摊平折行 -->
+      <section v-else-if="view === 'list'" class="server-list panel">
+        <div class="server-list__head">
+          <span class="col-node">节点</span>
+          <span class="col-os">系统</span>
+          <span class="col-cpu">CPU</span>
+          <span class="col-mem">内存</span>
+          <span class="col-disk">磁盘</span>
+          <span class="col-up">上行</span>
+          <span class="col-down">下行</span>
+          <span class="col-flow">流量</span>
+          <span class="col-uptime">运行</span>
+        </div>
+        <ServerRow
+          v-for="item in visibleServers"
+          :key="item.server.id"
+          :server="item.server"
+          :online="item.online"
+        />
       </section>
 
       <section v-else class="server-grid">
