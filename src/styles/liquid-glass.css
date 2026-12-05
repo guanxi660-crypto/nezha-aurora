@@ -1,68 +1,89 @@
 /* ===========================================================
-   Nezha Aurora · Liquid Glass 图层
+   Nezha Aurora · Liquid Glass 图层 v3（抛光版）
    -----------------------------------------------------------
-   在 global.css 之后加载，用 Apple Liquid Glass 的物理感覆盖表面材质：
-     · 多层折射：backdrop blur + saturate + brightness 叠加
-     · 镜面高光：顶部 1px 冷白 specular + 底部内侧暗边
-     · 透镜渐变：左上亮 → 中段透明 → 右下微亮（模拟玻璃厚度）
-     · 弹性反馈：按下 scale 回弹，用 spring 曲线而不是线性 ease
-     · 斜向流光：hover 时一道高光扫过表面
+   在 global.css 之后加载，只覆盖表面材质，不动布局与设计令牌。
 
-   想整体关掉液态玻璃：把 main.ts 里引本文件的这行删掉即可，其余样式不受影响。
+   v3 相对 v2 的三处修正：
+     1) 背光闪烁/发白 → 撤掉背景色雾的漂移动画与 blur 滤镜，色雾透明度减半，
+        backdrop 的 brightness 从 1.08 降到 1.02、saturate 从 185% 降到 165%。
+        动画会让每一片 backdrop-filter 持续重算，是闪烁的真正来源。
+     2) 磨砂发脏 → 删除 feTurbulence 噪点层，blur 从 26px 降到 18px，
+        白色着色渐变大幅压低，改用一条窄而锐的顶部镜面反光带表现"铮亮"。
+     3) 层次 → 给玻璃一个不透明的底色（--lg-base），降低 blur 后文字依然有对比度。
+
+   想整体关掉液态玻璃：删掉 main.ts 里引本文件的那行即可。
    =========================================================== */
 
 :root {
-  /* 玻璃厚度参数：blur 越大越"厚"，sat 越高透色越浓 */
-  --lg-blur: 26px;
-  --lg-blur-sm: 15px;
-  --lg-sat: 185%;
-  --lg-bright: 1.08;
+  /* 厚度：blur 越大越"厚"也越糊，18px 是光滑与通透的平衡点 */
+  --lg-blur: 18px;
+  --lg-blur-sm: 10px;
+  --lg-sat: 165%;
+  --lg-bright: 1.02;
+
+  /* 不透明底色：blur 降低后靠它保住文字对比度 */
+  --lg-base: rgba(13, 20, 34, 0.5);
 
   /* 边缘光：上冷白、下暗影，构成玻璃的实体感 */
-  --lg-edge-top: rgba(255, 255, 255, 0.55);
+  --lg-edge-top: rgba(255, 255, 255, 0.6);
   --lg-edge-side: rgba(255, 255, 255, 0.12);
-  --lg-edge-bottom: rgba(2, 6, 23, 0.55);
+  --lg-edge-bottom: rgba(2, 6, 23, 0.5);
 
-  /* 表面着色：极淡的斜向渐变，代替纯色底 */
-  --lg-tint-a: rgba(255, 255, 255, 0.1);
-  --lg-tint-b: rgba(255, 255, 255, 0.018);
-  --lg-tint-c: rgba(255, 255, 255, 0.056);
+  /* 斜向着色：压到很低，白色铺多了就是"脏" */
+  --lg-tint-a: rgba(255, 255, 255, 0.055);
+  --lg-tint-b: rgba(255, 255, 255, 0.012);
+  --lg-tint-c: rgba(255, 255, 255, 0.028);
+
+  /* 顶部镜面反光带：窄、锐、只在上方 1/4，是"铮亮"的来源 */
+  --lg-sheen: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.02) 24%,
+    transparent 52%
+  );
 
   /* 外投影：贴近硬阴影 + 中距离 + 大扩散，玻璃悬浮在背景上 */
   --lg-drop:
-    0 1px 1px rgba(2, 6, 23, 0.55),
-    0 6px 14px -10px rgba(2, 6, 23, 0.95),
-    0 22px 44px -24px rgba(2, 6, 23, 0.85),
-    0 44px 80px -40px rgba(2, 6, 23, 0.7);
+    0 1px 1px rgba(2, 6, 23, 0.5),
+    0 6px 14px -10px rgba(2, 6, 23, 0.9),
+    0 22px 44px -24px rgba(2, 6, 23, 0.8),
+    0 44px 80px -40px rgba(2, 6, 23, 0.65);
 
   --lg-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-
-  /* 噪点层：feTurbulence 生成的灰阶颗粒，透明度极低只做微凹凸感 */
-  --lg-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.16'/></svg>");
 }
 
 [data-theme="light"] {
-  --lg-sat: 160%;
-  --lg-bright: 1.03;
+  --lg-sat: 150%;
+  --lg-bright: 1;
+
+  --lg-base: rgba(255, 255, 255, 0.55);
 
   --lg-edge-top: rgba(255, 255, 255, 1);
   --lg-edge-side: rgba(255, 255, 255, 0.6);
-  --lg-edge-bottom: rgba(15, 23, 42, 0.1);
+  --lg-edge-bottom: rgba(15, 23, 42, 0.09);
 
-  --lg-tint-a: rgba(255, 255, 255, 0.82);
-  --lg-tint-b: rgba(255, 255, 255, 0.44);
-  --lg-tint-c: rgba(255, 255, 255, 0.62);
+  --lg-tint-a: rgba(255, 255, 255, 0.7);
+  --lg-tint-b: rgba(255, 255, 255, 0.36);
+  --lg-tint-c: rgba(255, 255, 255, 0.5);
+
+  --lg-sheen: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 255, 255, 0.35) 30%,
+    transparent 60%
+  );
 
   --lg-drop:
-    0 1px 1px rgba(15, 23, 42, 0.07),
-    0 6px 16px -12px rgba(15, 23, 42, 0.36),
-    0 22px 44px -26px rgba(15, 23, 42, 0.24),
-    0 40px 70px -40px rgba(15, 23, 42, 0.18);
+    0 1px 1px rgba(15, 23, 42, 0.06),
+    0 6px 16px -12px rgba(15, 23, 42, 0.32),
+    0 22px 44px -26px rgba(15, 23, 42, 0.22),
+    0 40px 70px -40px rgba(15, 23, 42, 0.16);
 }
 
-/* ---------- 背景：给玻璃一点真正能折射的东西 ---------- */
+/* ---------- 背景：静态色雾，只给玻璃一点可折射的层次 ---------- */
 
-/* 三团低频色雾 + 缓慢漂移，透过玻璃被 blur 吃掉后形成流动的色带 */
+/* v3 不再加动画：fixed 背景上的 transform 动画会让所有 backdrop-filter 每帧重算，
+   视觉上就是背光在闪。色雾只做静态点缀，浓度也比 v2 减半。 */
 body::before {
   content: "";
   position: fixed;
@@ -70,26 +91,10 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-image:
-    radial-gradient(46% 40% at 74% 18%, color-mix(in srgb, var(--accent) 46%, transparent), transparent 68%),
-    radial-gradient(42% 38% at 22% 68%, color-mix(in srgb, var(--accent-2) 42%, transparent), transparent 70%),
-    radial-gradient(38% 34% at 52% 96%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 72%);
-  filter: blur(12px);
-  opacity: 0.9;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  body::before {
-    animation: lg-drift 26s ease-in-out infinite alternate;
-  }
-}
-
-@keyframes lg-drift {
-  from {
-    transform: translate3d(-2%, -1.5%, 0) scale(1);
-  }
-  to {
-    transform: translate3d(2%, 2%, 0) scale(1.06);
-  }
+    radial-gradient(46% 40% at 74% 18%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 68%),
+    radial-gradient(42% 38% at 22% 68%, color-mix(in srgb, var(--accent-2) 18%, transparent), transparent 70%),
+    radial-gradient(38% 34% at 52% 96%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 72%);
+  opacity: 0.55;
 }
 
 /* ---------- 玻璃基类 ---------- */
@@ -102,18 +107,16 @@ body::before {
 .info-grid {
   position: relative;
   border: 1px solid var(--lg-edge-side);
-  background-color: transparent;
-  /* 噪点在上层，下面才是斜向着色渐变 */
-  background-image: var(--lg-noise),
-    linear-gradient(152deg, var(--lg-tint-a) 0%, var(--lg-tint-b) 44%, var(--lg-tint-c) 100%);
-  background-blend-mode: soft-light, normal;
+  background-color: var(--lg-base);
+  /* 第一层是窄反光带，第二层是极淡斜向着色；不再有噪点 */
+  background-image: var(--lg-sheen),
+    linear-gradient(152deg, var(--lg-tint-a) 0%, var(--lg-tint-b) 46%, var(--lg-tint-c) 100%);
   -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(var(--lg-bright));
   backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(var(--lg-bright));
   box-shadow:
     /* 顶部镜面高光 + 底部内侧暗边 = 玻璃厚度 */
     inset 0 1px 0 var(--lg-edge-top),
-    inset 0 2px 6px -4px rgba(255, 255, 255, 0.28),
-    inset 0 -2px 8px -4px var(--lg-edge-bottom),
+    inset 0 -1px 0 var(--lg-edge-bottom),
     inset 1px 0 0 var(--lg-edge-side),
     inset -1px 0 0 rgba(2, 6, 23, 0.3),
     var(--lg-drop);
@@ -131,15 +134,14 @@ body::before {
   transform: translateY(-4px);
   border-color: var(--border-strong);
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--lg-edge-top) 135%, transparent),
-    inset 0 2px 8px -4px rgba(255, 255, 255, 0.36),
-    inset 0 -2px 8px -4px var(--lg-edge-bottom),
+    inset 0 1px 0 color-mix(in srgb, var(--lg-edge-top) 130%, transparent),
+    inset 0 -1px 0 var(--lg-edge-bottom),
     inset 1px 0 0 var(--lg-edge-side),
     inset -1px 0 0 rgba(2, 6, 23, 0.3),
-    0 2px 3px rgba(2, 6, 23, 0.5),
-    0 12px 26px -14px rgba(2, 6, 23, 0.95),
-    0 34px 64px -28px rgba(2, 6, 23, 0.9),
-    0 60px 100px -50px rgba(2, 6, 23, 0.8);
+    0 2px 3px rgba(2, 6, 23, 0.45),
+    0 12px 26px -14px rgba(2, 6, 23, 0.9),
+    0 34px 64px -28px rgba(2, 6, 23, 0.85),
+    0 60px 100px -50px rgba(2, 6, 23, 0.75);
 }
 
 /* 弹性按压：吸收位移，用 spring 曲线回弹 */
@@ -178,21 +180,18 @@ body::before {
   background-position: -30% 0;
 }
 
-/* ---------- 页头：真正的玻璃工具条 ---------- */
+/* ---------- 页头：玻璃工具条 ---------- */
 
 .app-header {
-  background-color: color-mix(in srgb, var(--bg) 34%, transparent);
-  background-image: var(--lg-noise),
-    linear-gradient(180deg, var(--lg-tint-a) 0%, transparent 58%, rgba(2, 6, 23, 0.16) 100%);
-  background-blend-mode: soft-light, normal;
+  background-color: color-mix(in srgb, var(--bg) 55%, transparent);
+  background-image: var(--lg-sheen);
   border-bottom: 1px solid var(--lg-edge-side);
-  -webkit-backdrop-filter: blur(32px) saturate(200%) brightness(1.05);
-  backdrop-filter: blur(32px) saturate(200%) brightness(1.05);
+  -webkit-backdrop-filter: blur(22px) saturate(170%) brightness(1);
+  backdrop-filter: blur(22px) saturate(170%) brightness(1);
   box-shadow:
     inset 0 1px 0 var(--lg-edge-top),
-    inset 0 2px 8px -5px rgba(255, 255, 255, 0.3),
-    0 1px 0 rgba(2, 6, 23, 0.32),
-    0 14px 34px -26px rgba(2, 6, 23, 0.95);
+    0 1px 0 rgba(2, 6, 23, 0.28),
+    0 14px 34px -26px rgba(2, 6, 23, 0.9);
 }
 
 /* ---------- 小控件：薄玻璃片 ---------- */
@@ -203,7 +202,7 @@ body::before {
 .seg,
 .chip,
 .net-cell {
-  background-color: transparent;
+  background-color: color-mix(in srgb, var(--panel-solid) 26%, transparent);
   background-image: linear-gradient(
     150deg,
     var(--lg-tint-a) 0%,
@@ -215,9 +214,9 @@ body::before {
   backdrop-filter: blur(var(--lg-blur-sm)) saturate(var(--lg-sat));
   box-shadow:
     inset 0 1px 0 var(--lg-edge-top),
-    inset 0 -1px 0 rgba(2, 6, 23, 0.28),
-    0 1px 1px rgba(2, 6, 23, 0.3),
-    0 5px 12px -10px rgba(2, 6, 23, 0.8);
+    inset 0 -1px 0 rgba(2, 6, 23, 0.26),
+    0 1px 1px rgba(2, 6, 23, 0.26),
+    0 5px 12px -10px rgba(2, 6, 23, 0.75);
   transition:
     transform 0.24s var(--lg-ease-spring),
     box-shadow 0.24s ease,
@@ -265,8 +264,8 @@ body::before {
 
 .info-cell {
   background: color-mix(in srgb, var(--panel-solid) 66%, transparent);
-  -webkit-backdrop-filter: blur(10px) saturate(150%);
-  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
@@ -285,8 +284,8 @@ body::before {
 /* ---------- 离线卡片：玻璃也"熄灭" ---------- */
 
 .server-card--offline {
-  --lg-bright: 0.88;
-  --lg-edge-top: rgba(255, 255, 255, 0.16);
+  --lg-bright: 0.92;
+  --lg-edge-top: rgba(255, 255, 255, 0.18);
   opacity: 0.5;
   filter: saturate(0.3);
 }
@@ -330,9 +329,11 @@ body::before {
   .detail-hero,
   .info-grid {
     background-color: var(--panel-solid);
+    background-image: none;
   }
 
   .app-header {
     background-color: var(--bg);
+    background-image: none;
   }
 }
