@@ -249,21 +249,35 @@ export const onlineServers = computed(() => {
   return count;
 });
 
-export const groupNames = computed(() =>
-  state.groups.map((item) => item.group.name).filter(Boolean),
-);
+/** 分组列表：按后端 id 索引，避免同名分组互相覆盖 */
+export const groupOptions = computed<{ id: number; name: string; count: number }[]>(() => {
+  const list: { id: number; name: string; count: number }[] = [];
+  for (const item of state.groups) {
+    const id = item.group?.id;
+    const name = (item.group?.name || "").trim();
+    if (typeof id !== "number" || !name) continue;
+    list.push({ id, name, count: Array.isArray(item.servers) ? item.servers.length : 0 });
+  }
+  return list;
+});
 
 const groupIdMap = computed(() => {
-  const map = new Map<string, Set<number>>();
+  const map = new Map<number, Set<number>>();
   for (const item of state.groups) {
-    if (Array.isArray(item.servers)) map.set(item.group.name, new Set(item.servers));
+    const id = item.group?.id;
+    if (typeof id !== "number") continue;
+    map.set(id, new Set(Array.isArray(item.servers) ? item.servers : []));
   }
   return map;
 });
 
-/** 当前分组内的服务器 + 在线状态 */
+/** 当前分组内的服务器 + 在线状态；分组被删除（id 找不到）时回落到全部 */
 export const preparedServers = computed<PreparedServer[]>(() => {
-  const groupIds = state.filter.group === "all" ? null : groupIdMap.value.get(state.filter.group);
+  const activeId = Number(state.filter.group);
+  const groupIds =
+    state.filter.group === "all" || !groupIdMap.value.has(activeId)
+      ? null
+      : groupIdMap.value.get(activeId)!;
   return state.servers
     .filter((server) => (groupIds ? groupIds.has(server.id) : true))
     .map((server) => ({ server, online: onlineFlags.value.get(server.id) ?? false }));

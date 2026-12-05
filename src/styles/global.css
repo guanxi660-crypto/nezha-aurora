@@ -1226,3 +1226,28 @@ select {
     order: 8;
   }
 }
+
+/* ---------- 分组读取显示：与视图切换同排、靠右 ---------- */
+
+.home-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 复用 .seg 保证按钮大小/样式与左侧一致；分组多了横向滚动，不挤压左侧 */
+.home-toolbar .seg--group {
+  margin-left: auto;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.home-toolbar .seg--group::-webkit-scrollbar {
+  display: none;
+}
+
+.home-toolbar .seg--group button {
+  white-space: nowrap;
+}

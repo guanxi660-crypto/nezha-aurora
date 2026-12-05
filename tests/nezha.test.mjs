@@ -55,7 +55,7 @@ test('older CPU response cannot overwrite newly selected memory series', async (
 
 test('ForceShowMap loaded after setup selects map view (watch callback triggered)', async () => {
   const state = reactive({ runtime: { forceShowMap: false } });
-  const { model, triggerWatches } = setup('HomeView.vue', { state }, 'view');
+  const { model, triggerWatches } = setup('HomeView.vue', { state, groupOptions: ref([]) }, 'view');
   state.runtime.forceShowMap = true;
   triggerWatches();
   await nextTick();

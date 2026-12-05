@@ -5,7 +5,7 @@ import OverviewStats from "@/components/OverviewStats.vue";
 import ServerCard from "@/components/ServerCard.vue";
 import ServerRow from "@/components/ServerRow.vue";
 import WorldMap from "@/components/WorldMap.vue";
-import { state, visibleServers } from "@/store/nezha";
+import { groupOptions, state, visibleServers } from "@/store/nezha";
 
 type ViewMode = "grid" | "list" | "map";
 
@@ -43,6 +43,17 @@ function setView(next: ViewMode) {
 }
 
 const loading = computed(() => !state.receivedOnce && !state.siteError);
+
+function setGroup(id: string) {
+  state.filter.group = id;
+}
+
+// 当前分组在后端被删掉时回落「全部」，否则列表恒空
+watch(groupOptions, (list) => {
+  if (state.filter.group === "all") return;
+  const exists = list.some((group) => String(group.id) === state.filter.group);
+  if (!exists) state.filter.group = "all";
+});
 </script>
 
 <template>
@@ -90,6 +101,26 @@ const loading = computed(() => !state.receivedOnce && !state.siteError);
             @click="setView('map')"
           >
             世界地图
+          </button>
+        </div>
+
+        <!-- 分组读取显示：与左侧视图切换同排、同款 seg，靠右对齐 -->
+        <div v-if="groupOptions.length" class="seg seg--group">
+          <button
+            type="button"
+            :class="{ 'is-active': state.filter.group === 'all' }"
+            @click="setGroup('all')"
+          >
+            全部分组
+          </button>
+          <button
+            v-for="group in groupOptions"
+            :key="group.id"
+            type="button"
+            :class="{ 'is-active': state.filter.group === String(group.id) }"
+            @click="setGroup(String(group.id))"
+          >
+            {{ group.name }}
           </button>
         </div>
       </section>
