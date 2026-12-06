@@ -453,25 +453,28 @@ select {
   flex-shrink: 0;
 }
 
-/* ---------- 概览小屏：一行简要统计，不用卡片 ---------- */
-/* 手机上五张卡片太占首屏：去掉卡片外观，五项统计排成一行纯文本。
+/* ---------- 概览小屏：两行简要统计，不用卡片 ---------- */
+/* 手机端两行：第一行 在线节点/总流量/最长运行，第二行 实时上行/实时下行。
+   6 列网格定位：第一行三项各占 2 列，第二行两项各占 3 列，纯文本无卡片。
    选择器统一带 .overview-grid 前缀（0,2,0），确保在液态玻璃分支上
    也能压过 liquid-glass.css 里后加载的单类选择器卡片材质。 */
 @media (max-width: 640px) {
   .overview-grid {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: baseline;
-    gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px 12px;
     margin-top: 14px;
     padding: 0 2px;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
 
-  .overview-grid::-webkit-scrollbar {
-    display: none;
-  }
+  /* 第一行：在线节点 / 总流量 / 最长运行 */
+  .overview-grid .overview-card:nth-child(1) { grid-area: 1 / 1 / auto / span 2; }
+  .overview-grid .overview-card:nth-child(4) { grid-area: 1 / 3 / auto / span 2; }
+  .overview-grid .overview-card:nth-child(5) { grid-area: 1 / 5 / auto / span 2; }
+
+  /* 第二行：实时上行 / 实时下行 */
+  .overview-grid .overview-card:nth-child(2) { grid-area: 2 / 1 / auto / span 3; }
+  .overview-grid .overview-card:nth-child(3) { grid-area: 2 / 4 / auto / span 3; }
 
   .overview-grid .overview-card {
     display: inline-flex;
