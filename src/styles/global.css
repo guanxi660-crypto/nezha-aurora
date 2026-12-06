@@ -453,6 +453,74 @@ select {
   flex-shrink: 0;
 }
 
+/* ---------- 概览小屏：一行简要统计，不用卡片 ---------- */
+/* 手机上五张卡片太占首屏：去掉卡片外观，五项统计排成一行纯文本。
+   选择器统一带 .overview-grid 前缀（0,2,0），确保在液态玻璃分支上
+   也能压过 liquid-glass.css 里后加载的单类选择器卡片材质。 */
+@media (max-width: 640px) {
+  .overview-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: 16px;
+    margin-top: 14px;
+    padding: 0 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .overview-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .overview-grid .overview-card {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    flex: 0 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .overview-grid .overview-card::after {
+    display: none;
+  }
+
+  .overview-grid .overview-card__label {
+    font-size: 10.5px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-faint);
+  }
+
+  .overview-grid .overview-card__value {
+    margin-top: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    gap: 2px;
+  }
+
+  .overview-grid .overview-card__unit {
+    font-size: 10px;
+  }
+
+  /* 简要：手机端不显示脚注 */
+  .overview-grid .overview-card__foot {
+    display: none;
+  }
+
+  .overview-grid .overview-card:hover {
+    transform: none;
+    background: none;
+    box-shadow: none;
+  }
+}
+
 .dot--online {
   background: var(--ok);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent);
